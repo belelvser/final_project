@@ -49,10 +49,12 @@ AppTest показал ROC-AUC 0.800, F1 0.345, Recall 0.424 и 37,293 абон�
 
 ## GitHub Actions
 
-Workflow реализован для push, pull request и ручного запуска. Проверяет demo
-без Google-токенов, включая Docker Compose и БД. Удалённый запуск пока не подтверждён:
-локальный токен GitHub CLI недействителен. Перед сдачей нужно проверить зелёный
-результат в Actions после публикации коммита.
+Workflow запускается при push, pull request и вручную. Проверяет demo без
+Google-токенов, включая Docker Compose и БД. **05.12.2026 удалённый запуск
+завершился успешно** для коммита `3665712`:
+[GitHub Actions — Tests and Docker](https://github.com/belelvser/final_project/actions/runs/47532684185).
+Прошли pytest на Windows и Ubuntu, сборка Docker, тесты внутри образа, запуск
+Compose, проверка содержимого Streamlit и транзакционный тест PostgreSQL.
 
 ## Границы проверки
 
