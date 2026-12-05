@@ -1,0 +1,185 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<title>Результаты прогноза 30-дневной неактивности</title>
+<style>body{font:16px Arial,sans-serif;color:#17212b;max-width:1100px;margin:40px auto;padding:0 24px}
+h1,h2{color:#431384}table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14px}
+td,th{padding:9px;border-bottom:1px solid #ddd;text-align:right}th:first-child,td:first-child{text-align:left}
+.note{background:#f2eaff;padding:16px}svg{max-width:800px;font:12px Arial}code{overflow-wrap:anywhere}</style>
+<h1>Прогноз 30-дневной неактивности абонентов</h1>
+<p>Режим: <b>full</b>. Запуск: <code>742c9d60aa7396d50f19aacb</code></p>
+<p class="note">Синтетические данные TDG. Метка означает отсутствие CDR в следующие 30 дней.
+Это учебная оценка риска неактивности. Экономический эффект не измерялся.</p>
+<h2>Две модели на одном test</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>threshold</th>
+      <th>roc_auc</th>
+      <th>average_precision</th>
+      <th>f1</th>
+      <th>precision</th>
+      <th>recall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LogisticRegression</td>
+      <td>0.6700</td>
+      <td>0.7807</td>
+      <td>0.2608</td>
+      <td>0.3286</td>
+      <td>0.2717</td>
+      <td>0.4158</td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td>0.6900</td>
+      <td>0.8004</td>
+      <td>0.2959</td>
+      <td>0.3446</td>
+      <td>0.2902</td>
+      <td>0.4240</td>
+    </tr>
+  </tbody>
+</table>
+<p>Обе модели обучены на train. Для каждой порог выбран по F1 на validation.
+Test использован для итоговой оценки. XGBoost остаётся основной моделью с ранее выбранными параметрами.</p>
+<h2>Состав выборок</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>rows</th>
+      <th>positive</th>
+      <th>positive_rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>train</th>
+      <td>111877.0000</td>
+      <td>9869.0000</td>
+      <td>0.0882</td>
+    </tr>
+    <tr>
+      <th>validation</th>
+      <td>37293.0000</td>
+      <td>3290.0000</td>
+      <td>0.0882</td>
+    </tr>
+    <tr>
+      <th>test</th>
+      <td>37293.0000</td>
+      <td>3290.0000</td>
+      <td>0.0882</td>
+    </tr>
+  </tbody>
+</table>
+<h2>Вероятности XGBoost на test</h2><svg viewBox="0 0 700 215" role="img" aria-label="Распределение прогнозов на test"><rect x="35" y="25.0" width="45" height="150.0" fill="#7700ff"/><text x="57" y="15.0" text-anchor="middle">6609</text><text x="57" y="195" text-anchor="middle">0.0</text><rect x="99" y="47.5" width="45" height="127.5" fill="#7700ff"/><text x="121" y="37.5" text-anchor="middle">5619</text><text x="121" y="195" text-anchor="middle">0.1</text><rect x="163" y="90.1" width="45" height="84.9" fill="#7700ff"/><text x="185" y="80.1" text-anchor="middle">3741</text><text x="185" y="195" text-anchor="middle">0.2</text><rect x="227" y="88.8" width="45" height="86.2" fill="#7700ff"/><text x="249" y="78.8" text-anchor="middle">3797</text><text x="249" y="195" text-anchor="middle">0.3</text><rect x="291" y="75.4" width="45" height="99.6" fill="#7700ff"/><text x="313" y="65.4" text-anchor="middle">4388</text><text x="313" y="195" text-anchor="middle">0.4</text><rect x="355" y="84.7" width="45" height="90.3" fill="#7700ff"/><text x="377" y="74.7" text-anchor="middle">3977</text><text x="377" y="195" text-anchor="middle">0.5</text><rect x="419" y="72.7" width="45" height="102.3" fill="#7700ff"/><text x="441" y="62.7" text-anchor="middle">4506</text><text x="441" y="195" text-anchor="middle">0.6</text><rect x="483" y="90.7" width="45" height="84.3" fill="#7700ff"/><text x="505" y="80.7" text-anchor="middle">3714</text><text x="505" y="195" text-anchor="middle">0.7</text><rect x="547" y="161.1" width="45" height="13.9" fill="#7700ff"/><text x="569" y="151.1" text-anchor="middle">612</text><text x="569" y="195" text-anchor="middle">0.8</text><rect x="611" y="167.5" width="45" height="7.5" fill="#7700ff"/><text x="633" y="157.5" text-anchor="middle">330</text><text x="633" y="195" text-anchor="middle">0.9</text></svg><p>По горизонтали: начало интервала вероятности шириной 0,1. Над столбцами: число абонентов.</p>
+<h2>EDA признаков на train</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>50%</th>
+      <th>max</th>
+      <th>missing_fraction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>cdr_events_30d</th>
+      <td>17.709</td>
+      <td>301.910</td>
+      <td>1.000</td>
+      <td>5.000</td>
+      <td>48246.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>traffic_mb_30d</th>
+      <td>7002.702</td>
+      <td>221801.929</td>
+      <td>0.000</td>
+      <td>2.070</td>
+      <td>18011347.990</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>voice_minutes_30d</th>
+      <td>10.911</td>
+      <td>185.750</td>
+      <td>0.000</td>
+      <td>2.730</td>
+      <td>29835.900</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>total_charge_30d</th>
+      <td>17.714</td>
+      <td>301.893</td>
+      <td>0.000</td>
+      <td>4.710</td>
+      <td>48233.320</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>roaming_events_30d</th>
+      <td>0.698</td>
+      <td>12.015</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>1915.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>active_days_30d</th>
+      <td>6.652</td>
+      <td>6.618</td>
+      <td>1.000</td>
+      <td>5.000</td>
+      <td>30.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>closed_tickets_30d</th>
+      <td>0.243</td>
+      <td>5.272</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>1262.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>quality_tickets_30d</th>
+      <td>0.134</td>
+      <td>3.262</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>834.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>avg_latency_ms_30d</th>
+      <td>19.998</td>
+      <td>1.229</td>
+      <td>12.550</td>
+      <td>19.966</td>
+      <td>31.215</td>
+      <td>0.005</td>
+    </tr>
+    <tr>
+      <th>avg_error_rate_30d</th>
+      <td>0.005</td>
+      <td>0.001</td>
+      <td>0.001</td>
+      <td>0.005</td>
+      <td>0.010</td>
+      <td>0.005</td>
+    </tr>
+  </tbody>
+</table>
+<p>Статистика до заполнения пропусков. Медианы и масштабирование обучены только на train.</p>
+<h2>Ограничения</h2><p>Одна дата прогноза, синтетические данные, приближённая метка,
+повторно использованный исторический test, неизвестное время доступности поздних событий.
+Вероятности не калиброваны, порог F1 не учитывает стоимость ошибок.</p></html>

@@ -44,11 +44,13 @@ def test_provenance_and_disjoint_subscribers(config, frame):
     assert not ids[0] & ids[1] and not ids[0] & ids[2] and not ids[1] & ids[2]
 
 
+@pytest.mark.full
+@pytest.mark.skipif(not (ROOT / "data/features.parquet").exists(), reason="Full data: run dvc pull")
 def test_full_dataset_is_self_contained(tmp_path):
     # Имитируем получение проекта без соседнего архива и домашних работ.
     (tmp_path / "data").mkdir()
     shutil.copyfile(ROOT / "config.json", tmp_path / "config.json")
-    shutil.copyfile(ROOT / "data/full.parquet", tmp_path / "data/full.parquet")
+    shutil.copyfile(ROOT / "data/features.parquet", tmp_path / "data/features.parquet")
     config, root = load_config(tmp_path / "config.json", mode="full")
     frame, digest = load_data(config, root)
     provenance = json.loads((ROOT / "data/provenance.json").read_text(encoding="utf-8"))

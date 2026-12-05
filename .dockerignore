@@ -7,8 +7,10 @@
 !churn_pipeline/*.py
 !data/
 !data/sample.parquet
-!data/full.parquet
+!data/features.parquet
 !data/provenance.json
 !tests/
 !tests/*.py
 !Dockerfile
+!bi/
+!bi/*.py

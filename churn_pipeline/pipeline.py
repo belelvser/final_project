@@ -13,7 +13,8 @@ from .config import load_config, resolve_path
 from .data import load_data
 from .evaluation import evaluate
 from .preprocessing import preprocess
-from .training import train_model
+from .training import train_baseline, train_model
+from .reporting import summarize_data
 
 LOG = logging.getLogger("churn_pipeline")
 
@@ -57,13 +58,20 @@ def run_pipeline(config_path="config.json", mode=None, output=None, rebuild=Fals
                 return {"run_id": run_id, "cached": True, "path": str(existing), "metrics": metrics}
             model = train_model(splits["train"], config)
             metrics, predictions = evaluate(model, splits, config)
+            minimum_auc = config["quality"]["min_validation_roc_auc"]
+            if metrics["validation"]["roc_auc"] < minimum_auc:
+                raise ValueError(f"Quality gate: validation ROC-AUC ниже {minimum_auc}")
+            baseline = train_baseline(splits["train"], config)
+            metrics["baseline"], _ = evaluate(baseline, splits, config)
+            eda = summarize_data(splits, config)
             metrics["model_origin"] = "Trained in final_project"
             evidence["source"] = json.loads((root / "data/provenance.json").read_text(encoding="utf-8"))
             membership = pd.concat([
                 part[[config["id_column"], config["target"]]].assign(split=name)
                 for name, part in splits.items()
             ], ignore_index=True)
-            directory = save_artifacts(output, run_id, model, metrics, config, predictions, membership, evidence)
+            directory = save_artifacts(output, run_id, model, metrics, config, predictions, membership,
+                                       evidence, baseline=baseline, eda=eda)
             LOG.info("Test: %s; threshold=%.2f", metrics["test"], metrics["threshold"])
             LOG.info("Артефакты: %s; всего %.3f с", directory, time.perf_counter() - started)
             return {"run_id": run_id, "cached": False, "path": str(directory), "metrics": metrics}

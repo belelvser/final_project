@@ -75,6 +75,11 @@ def verify_artifacts(directory):
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         expected = {"model.joblib", "metrics.json", "config.json", "features.json",
                     "splits.csv", "predictions.csv", "provenance.json", "model.ubj", "imputer.json"}
+        version = manifest.get("format_version", 1)
+        if version == 2:
+            expected |= {"baseline.joblib", "baseline_metrics.json", "eda.json", "report.html", "comparison.csv"}
+        elif version != 1:
+            raise ValueError("Неизвестная версия manifest")
         if set(manifest["files"]) != expected or manifest["run_id"] != directory.name:
             raise ValueError("Неверный состав manifest")
         for name, digest in manifest["files"].items():
@@ -89,7 +94,7 @@ def set_latest(output, run_id):
     atomic_write(Path(output) / "latest.json", json_bytes({"run_id": run_id, "path": f"runs/{run_id}"}))
 
 
-def save_artifacts(output, run_id, model, metrics, config, predictions, splits, evidence):
+def save_artifacts(output, run_id, model, metrics, config, predictions, splits, evidence, *, baseline=None, eda=None):
     output = Path(output)
     runs = output / "runs"
     runs.mkdir(parents=True, exist_ok=True)
@@ -119,7 +124,14 @@ def save_artifacts(output, run_id, model, metrics, config, predictions, splits, 
             (staging / name).write_bytes(json_bytes(value))
         predictions.to_csv(staging / "predictions.csv", index=False)
         splits.to_csv(staging / "splits.csv", index=False)
-        manifest = {"run_id": run_id, "files": {
+        if baseline is not None:
+            from .reporting import comparison_table, render_report
+            joblib.dump(baseline, staging / "baseline.joblib", compress=3)
+            (staging / "baseline_metrics.json").write_bytes(json_bytes(metrics["baseline"]))
+            (staging / "eda.json").write_bytes(json_bytes(eda))
+            comparison_table(metrics).to_csv(staging / "comparison.csv", index=False)
+            (staging / "report.html").write_text(render_report(metrics, eda, predictions, run_id), encoding="utf-8")
+        manifest = {"run_id": run_id, "format_version": 2 if baseline is not None else 1, "files": {
             p.name: sha256(p.read_bytes()) for p in sorted(staging.iterdir())
         }}
         (staging / "manifest.json").write_bytes(json_bytes(manifest))

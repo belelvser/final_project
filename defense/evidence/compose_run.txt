@@ -1,0 +1,19 @@
+﻿pipeline-1  | 2026-12-04 17:30:05,704 INFO churn_pipeline: Начало конвейера: mode=full
+pipeline-1  | 2026-12-04 17:30:05,803 INFO churn_pipeline.data: Загрузка: features.parquet, строк=186463, SHA256=f9ddec993c4f50798723c4fbf4cbeb4826ee9cc909639e3c045ee937f644842e
+pipeline-1  | 2026-12-04 17:30:06,085 INFO churn_pipeline.preprocessing: train: строк=111877, положительных=9869
+pipeline-1  | 2026-12-04 17:30:06,087 INFO churn_pipeline.preprocessing: validation: строк=37293, положительных=3290
+pipeline-1  | 2026-12-04 17:30:06,089 INFO churn_pipeline.preprocessing: test: строк=37293, положительных=3290
+pipeline-1  | 2026-12-04 17:30:08,473 INFO churn_pipeline.training: Обучение завершено за 2.332 с
+pipeline-1  | 2026-12-04 17:30:09,805 INFO churn_pipeline.training: Базовая LogisticRegression обучена на train
+pipeline-1  | 2026-12-04 17:30:12,778 INFO churn_pipeline: Test: {'roc_auc': 0.8004005323327898, 'average_precision': 0.2958581417681193, 'f1': 0.3445720637273064, 'precision': 0.2902017890576243, 'recall': 0.42401215805471126, 'positive_rate': 0.08822030944145014, 'rows': 37293, 'TN': 30591, 'FP': 3412, 'FN': 1895, 'TP': 1395}; threshold=0.69
+pipeline-1  | 2026-12-04 17:30:12,778 INFO churn_pipeline: Артефакты: /outputs/runs/742c9d60aa7396d50f19aacb; всего 7.084 с
+pipeline-1  | 2026-12-04 17:30:13,417 INFO DB_PUBLISHED: 742c9d60aa7396d50f19aacb, predictions=37293
+pipeline-1  | {"run_id": "742c9d60aa7396d50f19aacb", "cached": false, "database": "published", "test": {"roc_auc": 0.8004005323327898, "average_precision": 0.2958581417681193, "f1": 0.3445720637273064, "precision": 0.2902017890576243, "recall": 0.42401215805471126, "positive_rate": 0.08822030944145014, "rows": 37293, "TN": 30591, "FP": 3412, "FN": 1895, "TP": 1395}}
+pipeline-1  | 2026-12-04 19:31:06,511 INFO churn_pipeline: Начало конвейера: mode=full
+pipeline-1  | 2026-12-04 19:31:06,685 INFO churn_pipeline.data: Загрузка: features.parquet, строк=186463, SHA256=f9ddec993c4f50798723c4fbf4cbeb4826ee9cc909639e3c045ee937f644842e
+pipeline-1  | 2026-12-04 19:31:06,970 INFO churn_pipeline.preprocessing: train: строк=111877, положительных=9869
+pipeline-1  | 2026-12-04 19:31:06,972 INFO churn_pipeline.preprocessing: validation: строк=37293, положительных=3290
+pipeline-1  | 2026-12-04 19:31:06,973 INFO churn_pipeline.preprocessing: test: строк=37293, положительных=3290
+pipeline-1  | 2026-12-04 19:31:07,133 INFO churn_pipeline: CACHE_HIT: целостность проверена, обучение пропущено; run=742c9d60aa7396d50f19aacb
+pipeline-1  | 2026-12-04 19:31:07,341 INFO DB_CACHE_HIT: 742c9d60aa7396d50f19aacb
+pipeline-1  | {"run_id": "742c9d60aa7396d50f19aacb", "cached": true, "database": "published", "test": {"FN": 1895, "FP": 3412, "TN": 30591, "TP": 1395, "average_precision": 0.2958581417681193, "f1": 0.3445720637273064, "positive_rate": 0.08822030944145014, "precision": 0.2902017890576243, "recall": 0.42401215805471126, "roc_auc": 0.8004005323327898, "rows": 37293}}

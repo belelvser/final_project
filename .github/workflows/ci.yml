@@ -1,0 +1,59 @@
+name: Tests and Docker
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: python -m pip install -r requirements-compose.txt
+      - run: python -m pytest -q -m "not full and not integration"
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    env:
+      PIPELINE_MODE: demo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pipeline image
+        run: docker build -t bda-final:ci .
+      - name: Test inside image
+        run: docker run --name bda-ci-tests --entrypoint python bda-final:ci -m pytest -q -m "not full and not integration"
+      - name: Build and run Compose
+        run: docker compose up --build -d
+      - name: Verify pipeline and dashboard
+        run: |
+          id=$(docker compose ps -aq pipeline)
+          code=$(docker wait "$id")
+          test "$code" = "0"
+          for attempt in $(seq 1 30); do
+            if curl --fail http://localhost:8501/_stcore/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Check dashboard content
+        run: >-
+          docker compose exec -T bi python -c
+          "from streamlit.testing.v1 import AppTest;
+          app = AppTest.from_file('bi/app.py').run(timeout=30);
+          assert not app.exception and not app.error;
+          assert len(app.metric) == 4"
+      - name: Check DB transaction and repeat publication
+        run: docker compose run --name bda-ci-integration --no-deps -e RUN_DB_TESTS=1 --entrypoint python pipeline -m pytest -q -m integration
+      - name: Compose logs
+        if: always()
+        run: docker compose logs --no-color
+      - name: Stop containers
+        if: always()
+        run: docker compose down

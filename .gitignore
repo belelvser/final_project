@@ -11,6 +11,11 @@ artifacts_*/
 *.zip
 .coverage
 .env
+.venv-dvc/
+.build/
+.chart-data-*/
+secrets/
+client_secret*.json
 
 # Personal handoff; excluded from submission
 personal_summary.txt

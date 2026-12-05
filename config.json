@@ -8,7 +8,7 @@
       "max_bytes": 20000000
     },
     "full": {
-      "path": "data/full.parquet",
+      "path": "data/features.parquet",
       "sha256": "f9ddec993c4f50798723c4fbf4cbeb4826ee9cc909639e3c045ee937f644842e",
       "max_bytes": 20000000
     }
@@ -29,6 +29,14 @@
   "id_column": "subscriber_key",
   "preprocessing": {
     "imputation": "median"
+  },
+  "baseline": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": "balanced"
+  },
+  "quality": {
+    "min_validation_roc_auc": 0.6
   },
   "split": {
     "strategy": "preserved",

@@ -47,7 +47,13 @@
   },
   "legacy_threshold": 0.6900000000000001,
   "legacy_status": "Historical metrics only: joblib load failed on Windows with XGBoost 3.4.1 and sklearn 1.6.1: input stream corrupted. Model is not reused.",
-  "full_path": "data/full.parquet",
+  "full_path": "data/features.parquet",
   "full_bytes": 6321749,
-  "full_sha256": "f9ddec993c4f50798723c4fbf4cbeb4826ee9cc909639e3c045ee937f644842e"
+  "full_sha256": "f9ddec993c4f50798723c4fbf4cbeb4826ee9cc909639e3c045ee937f644842e",
+  "spark_features": {
+    "member": "BigData/homework_data_quality_s/churn_features_parquet.zip",
+    "sha256": "f139a623a05544309cc2e8f6210aad2db072a3643a1aacc997a7ee5d0d8e5eb3",
+    "rows": 197626,
+    "cohort_rows": 186463
+  }
 }

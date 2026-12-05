@@ -37,6 +37,8 @@ def load_config(path, mode=None, output=None):
     if not thresholds or any(not 0 < t < 1 for t in thresholds):
         raise ValueError("Пороги должны находиться между 0 и 1")
     config["evaluation"]["thresholds"] = sorted(set(thresholds))
+    if not 0.5 <= config["quality"]["min_validation_roc_auc"] <= 1:
+        raise ValueError("quality.min_validation_roc_auc должен быть от 0.5 до 1")
     if output is not None:
         config["artifacts"]["output_dir"] = str(output)
     return config, path.parent

@@ -1,0 +1,13 @@
+{
+  "packages": {
+    "joblib": "1.5.3",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "pyarrow": "24.0.0",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.15.3",
+    "xgboost": "3.4.1"
+  },
+  "platform": "Linux",
+  "python": "3.13.18"
+}

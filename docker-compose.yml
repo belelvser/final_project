@@ -1,0 +1,62 @@
+name: bda-final
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: churn
+      POSTGRES_USER: churn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-churn_local_demo}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U churn -d churn"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  pipeline:
+    build:
+      context: .
+      target: pipeline
+    entrypoint: ["python", "-m", "churn_pipeline.database"]
+    environment:
+      PGHOST: db
+      PGDATABASE: churn
+      PGUSER: churn
+      PGPASSWORD: ${POSTGRES_PASSWORD:-churn_local_demo}
+      PIPELINE_MODE: ${PIPELINE_MODE:-demo}
+      PIPELINE_REBUILD: ${PIPELINE_REBUILD:-0}
+      OUTPUT_DIR: /outputs
+    volumes:
+      - ./artifacts_compose:/outputs
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  bi:
+    build:
+      context: .
+      target: bi
+    environment:
+      PGHOST: db
+      PGDATABASE: churn
+      PGUSER: churn
+      PGPASSWORD: ${POSTGRES_PASSWORD:-churn_local_demo}
+    ports:
+      - "127.0.0.1:${BI_PORT:-8501}:8501"
+    depends_on:
+      db:
+        condition: service_healthy
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
